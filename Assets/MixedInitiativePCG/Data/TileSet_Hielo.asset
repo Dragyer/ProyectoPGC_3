@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c2139ca0763839449f7177eb2e82fbc, type: 3}
+  m_Name: TileSet_Hielo
+  m_EditorClassIdentifier: Assembly-CSharp::MixedInitiativePCG.TileSet
+  tiles:
+  - name: Muro
+    symbol: '#'
+    walkable: 0
+    role: 0
+    generatable: 1
+    color: {r: 0.27450982, g: 0.43137255, b: 0.627451, a: 1}
+    sprite: {fileID: 21300000, guid: 0697246574786d5418d1bfbbf754290b, type: 3}
+    prefab: {fileID: 0}
+  - name: Suelo
+    symbol: .
+    walkable: 1
+    role: 0
+    generatable: 1
+    color: {r: 0.8392157, g: 0.91764706, b: 0.9647059, a: 1}
+    sprite: {fileID: 21300000, guid: 513996f325a8d2548ab5a786ae43fc6b, type: 3}
+    prefab: {fileID: 0}
+  - name: Puerta
+    symbol: +
+    walkable: 1
+    role: 1
+    generatable: 1
+    color: {r: 0.47058824, g: 0.6666667, b: 0.78431374, a: 1}
+    sprite: {fileID: 21300000, guid: 1a8d7db36e43a814eaa948580ad90031, type: 3}
+    prefab: {fileID: 0}
+  - name: Entrada
+    symbol: E
+    walkable: 1
+    role: 2
+    generatable: 0
+    color: {r: 0.15686275, g: 0.74509805, b: 0.5882353, a: 1}
+    sprite: {fileID: 21300000, guid: 9c0a470538f69ed4ca8e17e296367fa2, type: 3}
+    prefab: {fileID: 0}
+  - name: Salida
+    symbol: S
+    walkable: 1
+    role: 3
+    generatable: 0
+    color: {r: 0.50980395, g: 0.3529412, b: 0.8235294, a: 1}
+    sprite: {fileID: 21300000, guid: 835b6312ac3c5ba47b45c3f467030a67, type: 3}
+    prefab: {fileID: 0}
+  - name: Tesoro
+    symbol: $
+    walkable: 1
+    role: 4
+    generatable: 1
+    color: {r: 0.98039216, g: 0.9019608, b: 0.47058824, a: 1}
+    sprite: {fileID: 21300000, guid: 1f906a03074520a469b26713dfec93c0, type: 3}
+    prefab: {fileID: 0}
+  - name: Enemigo
+    symbol: M
+    walkable: 1
+    role: 5
+    generatable: 1
+    color: {r: 0.9411765, g: 0.47058824, b: 0.15686275, a: 1}
+    sprite: {fileID: 21300000, guid: 4fc5adf9a8771074591fc2fb20eb0a12, type: 3}
+    prefab: {fileID: 0}

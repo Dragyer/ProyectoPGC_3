@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0eb1fa6c0a4ecc845adb5f9649702bcf, type: 3}
+  m_Name: Config_Mazmorras
+  m_EditorClassIdentifier: Assembly-CSharp::MixedInitiativePCG.PCGConfig
+  tileSet: {fileID: 11400000, guid: 7aaf42b54e7dd224bb94235d826f14db, type: 2}
+  trainingExamples:
+  - {fileID: 4900000, guid: 675ee98b324190d41acd2c7e00792610, type: 3}
+  - {fileID: 4900000, guid: 989fb33a1135b854b8e5efa2c37264a3, type: 3}
+  defaultWidth: 32
+  defaultHeight: 20
+  defaultFillSymbol: '#'
+  wfcLearnBorders: 1
+  wfcMaxAttempts: 30
+  markovContext: 2
+  markovLookahead: 1
+  markovSmoothing: 0.05
+  heuristics:
+    connectivityWeight: 1
+    pathWeight: 1
+    floorRatioWeight: 0.5
+    contentWeight: 0.75
+    minFloorRatio: 0.35
+    maxFloorRatio: 0.55
+    targetPathFraction: 0.6
