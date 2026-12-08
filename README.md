@@ -4,6 +4,10 @@ Herramienta para el **editor de Unity** que permite a un diseñador **co-crear m
 
 > Proyecto de Unidad III — Generación Procedural de Contenido.
 
+> ## Integrantes
+
+Felipe Pérez
+
 ## Requisitos e instalación
 
 - **Unity 6000.3.26f1** (Unity 6.3 LTS), con la plantilla URP. No se necesitan paquetes adicionales.
