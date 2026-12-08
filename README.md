@@ -4,12 +4,6 @@ Herramienta para el **editor de Unity** que permite a un diseñador **co-crear m
 
 > Proyecto de Unidad III — Generación Procedural de Contenido.
 
-## Integrantes
-
-- _Nombre Apellido_ — _rol_
-- _Nombre Apellido_ — _rol_
-- _Nombre Apellido_ — _rol_
-
 ## Requisitos e instalación
 
 - **Unity 6000.3.26f1** (Unity 6.3 LTS), con la plantilla URP. No se necesitan paquetes adicionales.
@@ -115,34 +109,7 @@ En ambos casos la herramienta muestra el **antes y el después** (minimapas lado
 - **Otros visuales:** en el `PCGConfig`, cambia el TileSet a `TileSet_Hielo`, o arrastra tus propios sprites o prefabs a un `TileDefinition` del TileSet. El mapa se refresca solo.
 - **Otro dominio:** crea un TileSet nuevo con otros símbolos y roles. Las heurísticas usan roles y la propiedad *walkable*, no símbolos concretos.
 
-## Estructura del código
-
-```
-Assets/MixedInitiativePCG/
-├── Examples/                 matrices de entrenamiento (.txt)
-├── Data/                     (generado) sprites, TileSets y configuraciones
-└── Scripts/
-    ├── Runtime/
-    │   ├── MapGrid.cs        representación compartida y parser de ejemplos
-    │   ├── TileSet.cs        definición de los tiles (símbolo, rol, sprite/prefab)
-    │   ├── PCGConfig.cs      configuración (ejemplos, parámetros WFC/Markov/heurísticas)
-    │   ├── Generation.cs     interfaz común de los generadores y fábrica
-    │   ├── WFCGenerator.cs   Wave Function Collapse
-    │   ├── MarkovGenerator.cs cadena de Markov 2D
-    │   ├── MapEvaluator.cs   heurísticas
-    │   ├── Optimizer.cs      alternativas ordenadas + búsqueda local
-    │   └── DungeonMap.cs     contenido editable en la escena (+ visuales)
-    └── Editor/
-        ├── MixedInitiativeWindow.cs  EditorWindow + interacción con la Scene View (Handles)
-        ├── DungeonMapEditor.cs       inspector personalizado
-        ├── ExampleAssetsCreator.cs   crea sprites/TileSets/configs de ejemplo
-        └── PCGSelfTest.cs            autoprueba
-```
-
 ## Capturas del proceso de refinamiento
 
 > _Agregar aquí las capturas: mapa inicial → edición manual → regeneración parcial → alternativas ordenadas → refinado (antes/después con puntajes)._
 
-## Enlaces
-
-- Página en itch.io: _pendiente_
