@@ -115,5 +115,7 @@ En ambos casos la herramienta muestra el **antes y el después** (minimapas lado
 
 ## Capturas del proceso de refinamiento
 
-> _Agregar aquí las capturas: mapa inicial → edición manual → regeneración parcial → alternativas ordenadas → refinado (antes/después con puntajes)._
-
+>![alt text](image-1.png)
+>![alt text](image-2.png)
+>![alt text](image-3.png)
+>![alt text](image-4.png)

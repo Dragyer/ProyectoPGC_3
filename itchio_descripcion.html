@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Descripción para itch.io</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2em auto; line-height: 1.5; padding: 0 1em; }
+  .nota { background: #fff4c2; border: 1px solid #e0c060; padding: .8em 1em; border-radius: 6px; font-size: .9em; }
+</style>
+</head>
+<body>
+
+<div class="nota">
+  <b>Cómo usar este archivo:</b> selecciona desde el título "Mazmorras de Iniciativa Mixta" hasta el final (no este recuadro), copia con Ctrl+C
+  y pega con Ctrl+V en el campo <i>Description</i> de tu página de itch.io. Se conservan los títulos, las negritas y las listas.
+</div>
+
+<h2>Mazmorras de Iniciativa Mixta — WFC + Cadenas de Markov en Unity</h2>
+
+<p>Herramienta para el <b>editor de Unity</b> que permite a un diseñador <b>co-crear mazmorras 2D</b> junto a dos algoritmos de generación procedural: <b>Wave Function Collapse (WFC)</b> y <b>cadenas de Markov</b>.</p>
+<p>El diseñador pinta, protege zonas y pide propuestas. El sistema genera alternativas sobre el mapa actual, las evalúa con heurísticas propias y las presenta para que el diseñador las acepte o las rechace.</p>
+<p><i>Proyecto de Unidad III — Generación Procedural de Contenido.</i></p>
+
+<h3>Integrantes</h3>
+<ul>
+  <li>Felipe Pérez</li>
+</ul>
+
+<h3>Requisitos e instalación</h3>
+<ul>
+  <li><b>Unity 6000.3.26f1</b> (Unity 6.3 LTS), con la plantilla URP. No se necesitan paquetes adicionales.</li>
+  <li>Descarga el proyecto (o clónalo desde GitHub) y ábrelo desde Unity Hub con <i>Add project from disk</i>.</li>
+  <li>Abre la escena <b>Assets/Scenes/SampleScene.unity</b>.</li>
+  <li>Menú <b>Tools ▸ PCG Mazmorras ▸ Crear o actualizar assets de ejemplo</b>. Esto crea los sprites, los TileSets y las configuraciones en <b>Assets/MixedInitiativePCG/Data/</b>. Si ya existen, no los sobrescribe.</li>
+  <li>Menú <b>Tools ▸ PCG Mazmorras ▸ Herramienta de Iniciativa Mixta</b> y luego <b>Crear mapa en la escena</b>.</li>
+  <li>(Opcional) <b>Tools ▸ PCG Mazmorras ▸ Ejecutar autoprueba</b> verifica que las regeneraciones nunca toquen celdas protegidas y que WFC detecte las contradicciones.</li>
+</ul>
+
+<h3>Dominio y representación</h3>
+<p><b>Dominio:</b> mazmorras 2D vistas desde arriba, con salas, pasillos y puertas, además de tesoros y enemigos.</p>
+<p><b>Representación compartida:</b> una matriz (MapGrid) de ancho × alto enteros. Cada celda guarda el índice de un tile del TileSet. WFC, Markov, las heurísticas y el editor trabajan sobre esta misma estructura, y el mapa editable (DungeonMap) la guarda en la escena.</p>
+
+<p><b>Tiles:</b></p>
+<ul>
+  <li><b>#  Muro</b> — no transitable · lo genera el algoritmo</li>
+  <li><b>.  Suelo</b> — transitable · lo genera el algoritmo</li>
+  <li><b>+  Puerta</b> — transitable · rol Door · lo genera el algoritmo</li>
+  <li><b>E  Entrada</b> — transitable · rol Entrance · <b>la coloca el diseñador</b></li>
+  <li><b>S  Salida</b> — transitable · rol Exit · <b>la coloca el diseñador</b></li>
+  <li><b>$  Tesoro</b> — transitable · rol Treasure · lo genera el algoritmo</li>
+  <li><b>M  Enemigo</b> — transitable · rol Enemy · lo genera el algoritmo</li>
+</ul>
+
+<p><b>Relaciones válidas:</b> no se escriben a mano, se <b>aprenden de los ejemplos</b>. Por ejemplo, una puerta tiene muro a ambos lados y suelo adelante y atrás, y el borde del mapa siempre es muro.</p>
+<p><b>Cómo se interpreta en el juego:</b> el jugador entra por la Entrada (E) y debe llegar a la Salida (S) caminando por las celdas transitables, en 4 direcciones. En el camino encuentra tesoros ($) y enemigos (M).</p>
+<p><b>Por qué esta representación:</b> una matriz de símbolos es la entrada natural de ambos algoritmos. WFC necesita adyacencias entre celdas y Markov necesita secuencias con contexto. Además, los ejemplos se pueden escribir y leer en un archivo de texto.</p>
+<p><b>Representación alternativa posible:</b> un grafo de salas (nodos para las salas y aristas para los pasillos), o tiles más grandes (<i>meta-tiles</i> de 3×3) para WFC. Así se garantizaría la forma de las salas, pero se perdería el control a nivel de celda que necesita la edición manual.</p>
+
+<p><b>Matrices de entrenamiento</b> (carpeta Assets/MixedInitiativePCG/Examples/):</p>
+<ul>
+  <li><b>dungeon_01.txt</b> y <b>dungeon_02.txt</b>: salas rectangulares, pasillos y puertas. Los usa la configuración Config_Mazmorras.</li>
+  <li><b>cave_01.txt</b>: cuevas orgánicas sin puertas. Lo usa la configuración Config_Cuevas.</li>
+</ul>
+<p>Son archivos de texto plano: cada carácter es un tile, y las líneas que empiezan con // se ignoran. Para usar otro ejemplo, crea un .txt y agrégalo a la lista <i>Training Examples</i> de una configuración (PCGConfig). <b>No hay que tocar código.</b></p>
+
+<h3>Técnicas</h3>
+
+<p><b>Wave Function Collapse</b></p>
+<ul>
+  <li><b>Restricciones:</b> se recorren los ejemplos y, para cada par de celdas vecinas, se registra que el tile B puede estar en esa dirección del tile A. También se cuenta la frecuencia de cada tile (su peso) y qué tiles tocan el borde del mapa.</li>
+  <li><b>Generación:</b> las celdas editables empiezan con todos los tiles generables posibles y las demás quedan <b>fijas</b> con su valor actual. Primero se propaga desde las celdas fijas y luego se repite este ciclo:
+    <ul>
+      <li><b>Observación:</b> se elige la celda de menor entropía de Shannon.</li>
+      <li><b>Selección:</b> se elige un tile al azar, ponderado por su frecuencia en los ejemplos.</li>
+      <li><b>Propagación:</b> se eliminan en cadena los tiles incompatibles de los vecinos.</li>
+    </ul>
+  </li>
+  <li><b>Contradicciones:</b>
+    <ul>
+      <li>Si ocurren en la propagación inicial, son <i>estructurales</i>: las celdas fijas son incompatibles entre sí. Reintentar no sirve, así que se informa qué celda falla y cuáles son sus vecinos fijos.</li>
+      <li>Si ocurren durante la búsqueda, se <b>reinicia</b> la región con otra secuencia aleatoria, hasta un máximo de intentos. Si todos fallan, la herramienta lo informa, marca la celda en magenta y <b>no modifica el mapa</b>.</li>
+    </ul>
+  </li>
+</ul>
+
+<p><b>Cadenas de Markov</b></p>
+<ul>
+  <li><b>Orden de generación:</b> fila por fila, de arriba hacia abajo y de izquierda a derecha.</li>
+  <li><b>Contexto (configurable):</b> el vecino izquierdo (orden 1); izquierdo y superior (orden 2, el valor por defecto); o izquierdo, superior y diagonal (orden 3). Se aprende P(tile | contexto) contando en los ejemplos.</li>
+  <li><b>Límites del mapa:</b> lo que está fuera del mapa es un símbolo especial BORDE, que también se aprende de los ejemplos. Por eso la cadena genera muros en el contorno.</li>
+  <li><b>Backoff:</b> si un contexto nunca se vio, se usa uno más corto (3 → 2 → 1 → frecuencia global).</li>
+  <li><b>Regeneración parcial:</b> las celdas fuera de la región se leen como contexto. Con <i>lookahead</i> también se tienen en cuenta los vecinos fijos de la derecha y de abajo, para que la región encaje con lo que la rodea.</li>
+</ul>
+
+<p><b>Comparación:</b> WFC respeta estrictamente las adyacencias locales (no deja puertas en el aire), pero puede fallar por contradicción. Markov nunca falla y genera manchas más continuas y orgánicas, pero solo mira hacia atrás y puede dejar zonas desconectadas. Con el modo <b>Ambos</b>, la herramienta genera con los dos algoritmos y ordena todos los resultados por puntaje para compararlos directamente.</p>
+
+<h3>Heurísticas</h3>
+<p>Cada heurística vale entre 0 y 1, y se combinan con un <b>promedio ponderado</b>. Los pesos se pueden editar en la ventana.</p>
+<ul>
+  <li><b>H1 · Conectividad:</b> tamaño de la mayor zona transitable conectada, dividido por el total transitable. <i>Las zonas aisladas son contenido inaccesible.</i></li>
+  <li><b>H2 · Recorrido entrada → salida:</b> 0 si no hay camino; si lo hay, 0,6 más hasta 0,4 según el largo del camino. Se penaliza si hay varias entradas o salidas. <i>El nivel debe poder completarse y no ser trivial.</i></li>
+  <li><b>H3 · Proporción de suelo:</b> porcentaje transitable dentro de un rango deseado (35–55 %). <i>Evita mapas que son solo muro o un descampado.</i></li>
+  <li><b>H4 · Accesibilidad de contenido:</b> fracción de tesoros y enemigos alcanzables desde la entrada. <i>Un tesoro inalcanzable es un error de diseño.</i></li>
+</ul>
+
+<p><b>Cómo influyen en la generación:</b></p>
+<ol>
+  <li><b>Alternativas:</b> se generan varias propuestas por algoritmo para la región, se evalúan y se <b>ordenan</b>. La mejor queda marcada con ★ como recomendada.</li>
+  <li><b>Refinamiento (búsqueda local / hill climbing):</b> se regeneran repetidamente ventanas pequeñas dentro de la región, y un cambio <b>solo se acepta si mejora el puntaje total</b>. La ventana muestra una curva con la evolución del puntaje.</li>
+</ol>
+<p>En ambos casos se muestra el <b>antes y el después</b> (minimapas lado a lado y una tabla con cada heurística y su diferencia), y el <b>diseñador toma la decisión final</b>.</p>
+
+<h3>Uso (ciclo de co-creación)</h3>
+<p>Abre la ventana en <b>Tools ▸ PCG Mazmorras ▸ Herramienta de Iniciativa Mixta</b>.</p>
+<ol>
+  <li><b>Generar mapa completo</b> con WFC, Markov o Ambos. El resultado es una <b>propuesta</b>: se ve en la escena como vista previa, con los cambios en celeste.</li>
+  <li><b>Aceptar</b> o <b>rechazar</b>. El mapa real solo cambia al aceptar, y se puede deshacer con Ctrl+Z.</li>
+  <li><b>Pintar</b> en la Scene View, por ejemplo la entrada (E) y la salida (S). Las celdas pintadas quedan <b>fijas</b> y se marcan en rojo.</li>
+  <li><b>Seleccionar</b> una región, que se marca con un recuadro amarillo. Las celdas verdes son las que se pueden modificar.</li>
+  <li><b>Regenerar la selección</b>, <b>generar alternativas</b> o <b>refinar con heurísticas</b>. Las zonas protegidas y todo lo que queda fuera de la región <b>nunca cambian</b>, y la ventana lo confirma con el mensaje "✔ Ninguna celda protegida…".</li>
+  <li>Repetir.</li>
+</ol>
+
+<p><b>Herramientas en la Scene View:</b></p>
+<ul>
+  <li><b>Pintar:</b> clic o arrastrar. Shift + clic funciona como cuentagotas.</li>
+  <li><b>Proteger:</b> clic o arrastrar. Con Shift se desprotege.</li>
+  <li><b>Seleccionar:</b> arrastrar un rectángulo.</li>
+  <li><b>Alt</b> permite mover la cámara.</li>
+</ul>
+
+<p><b>Cambiar recursos sin tocar código:</b></p>
+<ul>
+  <li><b>Otra matriz de entrenamiento:</b> en el mapa, cambia la <i>Configuración</i> a Config_Cuevas, o agrega tus propios .txt a una configuración.</li>
+  <li><b>Otros visuales:</b> en la configuración, cambia el TileSet a TileSet_Hielo, o arrastra tus propios sprites o prefabs a los tiles del TileSet. El mapa se actualiza solo.</li>
+  <li><b>Otro dominio:</b> crea un TileSet nuevo con otros símbolos y roles. Las heurísticas usan los roles y la propiedad <i>walkable</i>, no símbolos concretos.</li>
+</ul>
+
+<h3>Capturas del proceso de refinamiento</h3>
+<p><i>(Sube aquí las capturas: mapa inicial → edición manual → regeneración parcial → alternativas ordenadas → refinado, con el antes y el después y sus puntajes.)</i></p>
+
+<h3>Código fuente</h3>
+<p>Repositorio en GitHub: <i>(pega aquí el enlace)</i></p>
+
+</body>
+</html>
